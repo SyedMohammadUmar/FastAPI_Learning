@@ -1,4 +1,6 @@
 from fastapi import FastAPI
+from pydantic import BaseModel
+
 app=FastAPI()
 
 @app.get("/users/{user_id}")
@@ -10,8 +12,8 @@ def get_item(item_id:int,limit:int=10,q:str|None=None):
 
 
 
-    
-from pydantic import BaseModel
+
+
 class Prompt(BaseModel):
     text:str
     max_tokens:int=100

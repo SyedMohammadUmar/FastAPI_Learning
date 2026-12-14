@@ -12,8 +12,6 @@ def get_item(item_id:int,limit:int=10,q:str|None=None):
 
 
 
-
-
 class Prompt(BaseModel):
     text:str
     max_tokens:int=100

@@ -1,4 +1,4 @@
-from fastapi import FastAPI,HTTPException
+from fastapi import FastAPI,HTTPException,Depends
 from pydantic import BaseModel
 from contextlib import asynccontextmanager
 import string
@@ -28,11 +28,14 @@ async def lifespan(app: FastAPI):
 
 app= FastAPI(lifespan=lifespan)
 
-@app.post("/predict",response_model=Prediction)
-
-def predict(review:Review):
+def get_model():
     if "positive" not in models:
         raise HTTPException(status_code=503, detail="model not loaded")
+    return models
+
+@app.post("/predict",response_model=Prediction)
+
+def predict(review:Review, model:dict=Depends(get_model)):
     if len(review.text.strip())==0:
         logger.warning("rejected empty review")
         raise HTTPException(status_code=400, detail="empty review")
@@ -42,9 +45,9 @@ def predict(review:Review):
     pos,neg=0,0
     for w in words:
         w=w.strip(string.punctuation)
-        if w in models["positive"]:
+        if w in model["positive"]:
             pos+=1
-        if w in models["negative"]:
+        if w in model["negative"]:
             neg+=1
     if pos>neg:
         label="positive"
